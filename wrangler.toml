@@ -1,0 +1,15 @@
+# Cloudflare Pages — dashboard build settings (see CLOUDFLARE_MIGRATION.md):
+#   Build: npm run build | Output: dist | Deploy: npm run pages:ci-deploy
+
+name = "spot"
+compatibility_date = "2024-09-01"
+pages_build_output_dir = "dist"
+compatibility_flags = ["nodejs_compat"]
+
+# Phase 3: create KV in Cloudflare dashboard, paste id below, redeploy.
+# [[kv_namespaces]]
+# binding = "SPOT_WORKSPACE"
+# id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+[vars]
+OPENROUTER_SITE_TITLE = "Spot"

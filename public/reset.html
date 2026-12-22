@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Reset Spot</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 32rem;
+        margin: 4rem auto;
+        padding: 0 1rem;
+        line-height: 1.5;
+      }
+      button {
+        margin-top: 1rem;
+        padding: 0.6rem 1rem;
+        font-size: 1rem;
+        cursor: pointer;
+      }
+      .ok {
+        color: #0a7;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Reset Spot data</h1>
+    <p id="status">Clearing saved projects…</p>
+    <button type="button" id="go" hidden>Open Spot</button>
+    <script>
+      (async function () {
+        const status = document.getElementById('status');
+        const go = document.getElementById('go');
+        try {
+          localStorage.removeItem('spot-workspaces-v3');
+          localStorage.removeItem('spot-client-workspaces-v2');
+          await fetch('/api/workspace', { method: 'DELETE' });
+          status.textContent = 'Done — all Spot data cleared. Opening a fresh Spot…';
+          status.className = 'ok';
+          setTimeout(() => {
+            window.location.href = '/';
+          }, 800);
+        } catch (err) {
+          status.textContent =
+            'Browser cache cleared. Server clear failed (is dev server running?). Click below to continue.';
+          go.hidden = false;
+          go.onclick = () => {
+            window.location.href = '/';
+          };
+        }
+      })();
+    </script>
+  </body>
+</html>
