@@ -2,6 +2,8 @@
 
 A video production studio web app that takes a business from brand onboarding to a packaged video plan.
 
+**Live demo:** https://spot-showcase.vercel.app (runs on a small AI budget, so it may stop responding once that is used up)
+
 ## Features
 
 - Brand onboarding from uploaded media and a website URL
