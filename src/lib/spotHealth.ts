@@ -27,7 +27,7 @@ export function describeApiSetupIssue(health: SpotHealth | null): string | null 
     return 'Spot cannot reach the API. Locally: `npm run dev`. On Cloudflare: deploy Pages Functions and set OPENROUTER_API_KEY (see CLOUDFLARE_MIGRATION.md).';
   }
   if (!health.hasApiKey) {
-    return 'Set OPENROUTER_API_KEY in `.env` (local) or Cloudflare Pages → Environment variables (production), then restart or redeploy.';
+    return 'Set AI_GATEWAY_API_KEY or OPENROUTER_API_KEY in `.env` (local) or Cloudflare Pages → Environment variables (production), then restart or redeploy.';
   }
   return null;
 }

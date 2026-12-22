@@ -1,19 +1,18 @@
-import { getOpenRouterApiKey, hasOpenRouterApiKey } from '../openrouterEnv.mjs';
+import { getAiProvider, toProviderBody } from '../aiProvider.mjs';
 
 /**
- * Shared OpenRouter proxy handler (Express + Vercel serverless).
+ * Shared AI proxy handler (Vercel AI Gateway or OpenRouter) (Express + Vercel serverless).
  */
 export async function handleOpenRouter(req, res) {
-  if (!hasOpenRouterApiKey()) {
+  const provider = getAiProvider();
+  if (!provider) {
     res.status(503).json({
       error: {
-        message: 'OPENROUTER_API_KEY is missing on the server.',
+        message: 'No AI key on the server. Set AI_GATEWAY_API_KEY or OPENROUTER_API_KEY.',
       },
     });
     return;
   }
-
-  const apiKey = getOpenRouterApiKey();
 
   const isStream = req.body?.stream === true;
   const siteUrl =
@@ -21,15 +20,15 @@ export async function handleOpenRouter(req, res) {
     (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:8787');
 
   try {
-    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    const response = await fetch(provider.url, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${apiKey}`,
+        Authorization: `Bearer ${provider.apiKey}`,
         'Content-Type': 'application/json',
         'HTTP-Referer': siteUrl,
         'X-Title': process.env.OPENROUTER_SITE_TITLE || 'Spot',
       },
-      body: JSON.stringify(req.body),
+      body: JSON.stringify(toProviderBody(provider, req.body)),
     });
 
     if (isStream && response.ok && response.body) {
@@ -55,7 +54,7 @@ export async function handleOpenRouter(req, res) {
 
     const responseText = await response.text();
     if (!response.ok) {
-      console.error('OpenRouter upstream error', {
+      console.error('AI upstream error', {
         status: response.status,
         body: responseText.slice(0, 2000),
       });
@@ -69,7 +68,7 @@ export async function handleOpenRouter(req, res) {
         message:
           error instanceof Error
             ? error.message
-            : 'Proxy request to OpenRouter failed.',
+            : 'Proxy request to the AI provider failed.',
       },
     });
   }

@@ -1,5 +1,5 @@
 import { loadSpotEnv, rootDir } from './loadEnv.mjs';
-import { hasOpenRouterApiKey } from './openrouterEnv.mjs';
+import { hasAiKey } from './aiProvider.mjs';
 
 loadSpotEnv();
 
@@ -27,7 +27,7 @@ registerOpenClawRoutes(app);
 app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
-    hasApiKey: hasOpenRouterApiKey(),
+    hasApiKey: hasAiKey(),
   });
 });
 
@@ -57,9 +57,9 @@ app.get('/{*splat}', (req, res, next) => {
 const server = app.listen(port, () => {
   console.log(`Spot server listening on http://localhost:${port}`);
   console.log(`Spot workspace persistence: ${workspaceFile}`);
-  if (!hasOpenRouterApiKey()) {
+  if (!hasAiKey()) {
     console.warn(
-      'OPENROUTER_API_KEY is not set — brand analysis and pipeline steps will fail until you add it to .env (see .env.example).',
+      'No AI key set (AI_GATEWAY_API_KEY or OPENROUTER_API_KEY) — brand analysis and pipeline steps will fail until you add it to .env (see .env.example).',
     );
   }
 });
